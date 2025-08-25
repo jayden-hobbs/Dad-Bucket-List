@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Lawrence's Bucket List</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="apple-touch-icon" href="assets/bucket-list.png">
+  <link rel="icon" type="image/x-icon" href="assets/bucket-list.ico">
+
   <style>
     /* --- Simple gallery styles --- */
     .gallery-wrapper {
@@ -100,7 +103,7 @@
     </div>
   </div>
 
- <script>
+<script>
 const completed = [
   {
     title: "Watch a Rocket Launch",
@@ -131,81 +134,36 @@ const completed = [
 ];
 
 const todo = [
-  {
-    title: "Stay in GoldenEye Resort",
-    slug: "goldeneye",
-    cover: "media/goldeneye.jpg",
-  },
-  {
-    title: "Cross the Atlantic on an Ocean Liner",
-    slug: "atlantic",
-    cover: "media/atlantic.jpg",
-  },
-  {
-    title: "Cycle to Paris",
-    slug: "cycling-paris",
-    cover: "media/cycletoparis.jpg",
-  },
-  {
-    title: "Own a Porsche",
-    slug: "porsche",
-    cover: "media/porsche.avif",
-  },
-  {
-    title: "See Mt Everest",
-    slug: "mt-everest",
-    cover: "media/everest.jpg",
-  },
-  {
-    title: "Complete the 3-Peak Challenge",
-    slug: "3peak",
-    cover: "media/3peaks.jpg",
-  },
-  {
-    title: "Do a Road Trip",
-    slug: "road-trip",
-    cover: "media/roadtrip.webp",
-  },
-  {
-    title: "Complete a Marathon in my 60s",
-    slug: "marathon",
-    cover: "media/marathon.jpg",
-  },
-  {
-    title: "Go to a US Open Night Session",
-    slug: "us-open",
-    cover: "media/usopen.jpg",
-  },
-  {
-    title: "Claim Irish Heritage",
-    slug: "irish",
-    cover: "media/irish.jpg",
-  },
+  { title: "Stay in GoldenEye Resort", slug: "goldeneye", cover: "media/goldeneye.jpg" },
+  { title: "Cross the Atlantic on an Ocean Liner", slug: "atlantic", cover: "media/atlantic.jpg" },
+  { title: "Cycle to Paris", slug: "cycling-paris", cover: "media/cycletoparis.jpg" },
+  { title: "Own a Porsche", slug: "porsche", cover: "media/porsche.avif" },
+  { title: "See Mt Everest", slug: "mt-everest", cover: "media/everest.jpg" },
+  { title: "Complete the 3-Peak Challenge", slug: "3peak", cover: "media/3peaks.jpg" },
+  { title: "Do a Road Trip", slug: "road-trip", cover: "media/roadtrip.webp" },
+  { title: "Complete a Marathon in my 60s", slug: "marathon", cover: "media/marathon.jpg" },
+  { title: "Go to a US Open Night Session", slug: "us-open", cover: "media/usopen.jpg" },
+  { title: "Claim Irish Heritage", slug: "irish", cover: "media/irish.jpg" },
 ];
 
-document.addEventListener('DOMContentLoaded', () => {
-  const completedContainer = document.getElementById('completed');
-  const todoContainer = document.getElementById('todo');
-
-  // Clear containers
-  completedContainer.innerHTML = '';
-  todoContainer.innerHTML = '';
-
-  // Render cards only if arrays have items
-  if (completed.length > 0) {
-    completedContainer.innerHTML = completed.map(renderCompletedCard).join('');
-  }
-  if (todo.length > 0) {
-    todoContainer.innerHTML = todo.map(renderTodoCard).join('');
-  }
-
-  attachModalEvents(); // Attach after cards exist
+document.addEventListener("DOMContentLoaded", () => {
+  renderCards();
+  attachCardClickEvents(); // attach click events AFTER cards exist
 });
 
-// Render completed card
-function renderCompletedCard(item) {
+// --- Render All Cards ---
+function renderCards() {
+  const completedContainer = document.getElementById("completed");
+  const todoContainer = document.getElementById("todo");
+
+  completedContainer.innerHTML = completed.map(createCompletedCard).join("");
+  todoContainer.innerHTML = todo.map(createTodoCard).join("");
+}
+
+// --- Card Templates ---
+function createCompletedCard(item) {
   return `
-    <article class="card" data-slug="${item.slug}">
+    <article class="card" data-slug="${item.slug}" data-type="completed">
       <img class="cover" src="${item.cover}" alt="${escapeHtml(item.title)}">
       <div class="body">
         <h3 class="h3">${escapeHtml(item.title)}</h3>
@@ -215,10 +173,9 @@ function renderCompletedCard(item) {
   `;
 }
 
-// Render todo card
-function renderTodoCard(item) {
+function createTodoCard(item) {
   return `
-    <article class="card" data-slug="${item.slug}">
+    <article class="card" data-slug="${item.slug}" data-type="todo">
       <img class="cover" src="${item.cover}" alt="${escapeHtml(item.title)}">
       <div class="body">
         <h3 class="h3">${escapeHtml(item.title)}</h3>
@@ -227,108 +184,119 @@ function renderTodoCard(item) {
   `;
 }
 
-// Attach modal open/close events
-function attachModalEvents() {
-  const modal = document.getElementById('postModal');
-  const closeBtn = document.getElementById('modalClose');
-  const cover = document.getElementById('modalCover');
-  const title = document.getElementById('modalTitle');
-  const meta = document.getElementById('modalMeta');
-  const body = document.getElementById('modalBody');
-  const galleryContainer = document.getElementById('modalGallery');
+// --- Only open modal on user click ---
+function attachCardClickEvents() {
+  const modal = document.getElementById("postModal");
+  const closeBtn = document.getElementById("modalClose");
+  const cover = document.getElementById("modalCover");
+  const title = document.getElementById("modalTitle");
+  const meta = document.getElementById("modalMeta");
+  const body = document.getElementById("modalBody");
+  const galleryContainer = document.getElementById("modalGallery");
 
-  document.querySelectorAll('#completed .card').forEach(card => {
-    card.addEventListener('click', () => {
-      const item = completed.find(p => p.slug === card.dataset.slug);
-      if (!item) return;
+  document.querySelectorAll(".card").forEach(card => {
+    card.addEventListener("click", () => {
+      const type = card.dataset.type;
+      if (type !== "completed") return; // only completed cards open modal
 
+      const slug = card.dataset.slug;
+      const item = completed.find(p => p.slug === slug);
+      if (!item) return; // sanity check
+
+      // Ensure there is actual content
+      if (!item.fullBody?.trim() && (!item.gallery || item.gallery.length === 0)) return;
+
+      // Fill modal content
       cover.src = item.cover;
       cover.alt = item.title;
       title.textContent = item.title;
-      meta.textContent = item.location ? `${item.location} — ${formatDate(item.date)}` : '';
-      body.innerHTML = item.fullBody;
+      meta.textContent = item.location ? `${item.location} — ${formatDate(item.date)}` : "";
+      body.innerHTML = item.fullBody || "<p>No details available.</p>";
 
-      // Render gallery if available
+      // Add gallery if present
       if (item.gallery && item.gallery.length > 0) {
-        galleryContainer.innerHTML = renderGallery(item.gallery);
+        galleryContainer.innerHTML = createGallery(item.gallery);
         initGallery(galleryContainer);
       } else {
-        galleryContainer.innerHTML = '';
+        galleryContainer.innerHTML = "";
       }
 
-      modal.style.display = 'flex';
-      modal.setAttribute('aria-hidden', 'false');
+      openModal(modal);
     });
   });
 
-  function closeModal() {
-    modal.style.display = 'none';
-    modal.setAttribute('aria-hidden', 'true');
-  }
-
-  closeBtn.addEventListener('click', closeModal);
-  modal.addEventListener('click', e => {
-    if (e.target === modal) closeModal();
+  // Close modal
+  closeBtn.addEventListener("click", () => closeModal(modal));
+  modal.addEventListener("click", e => {
+    if (e.target === modal) closeModal(modal);
   });
 }
 
-// Gallery rendering
-function renderGallery(gallery) {
-  const items = gallery.map(m => `
+// --- Modal helpers ---
+function openModal(modal) {
+  modal.style.display = "flex";
+  document.body.classList.add("modal-open");
+  modal.setAttribute("aria-hidden", "false");
+}
+
+function closeModal(modal) {
+  modal.style.display = "none";
+  document.body.classList.remove("modal-open");
+  modal.setAttribute("aria-hidden", "true");
+}
+
+// --- Gallery ---
+function createGallery(items) {
+  const slides = items.map(m => `
     <div class="gallery-item">
       ${m.type === "image"
         ? `<img src="${m.src}" alt="${escapeHtml(m.alt)}">`
         : `<video controls><source src="${m.src}" type="video/mp4"></video>`}
     </div>
-  `).join('');
+  `).join("");
 
   return `
     <div class="gallery-wrapper-inner">
-      <div class="gallery-track">
-        ${items}
-      </div>
+      <div class="gallery-track">${slides}</div>
       <button class="gallery-nav prev">&#10094;</button>
       <button class="gallery-nav next">&#10095;</button>
     </div>
   `;
 }
 
-// Gallery navigation
-function initGallery(galleryContainer) {
-  const track = galleryContainer.querySelector('.gallery-track');
-  const prevBtn = galleryContainer.querySelector('.gallery-nav.prev');
-  const nextBtn = galleryContainer.querySelector('.gallery-nav.next');
-  const items = galleryContainer.querySelectorAll('.gallery-item');
-  let index = 0;
+function initGallery(container) {
+  const track = container.querySelector(".gallery-track");
+  const items = container.querySelectorAll(".gallery-item");
+  const prevBtn = container.querySelector(".gallery-nav.prev");
+  const nextBtn = container.querySelector(".gallery-nav.next");
 
+  let index = 0;
   function updateSlide() {
     track.style.transform = `translateX(-${index * 100}%)`;
   }
-
-  prevBtn.addEventListener('click', () => {
+  prevBtn.addEventListener("click", () => {
     index = index > 0 ? index - 1 : items.length - 1;
     updateSlide();
   });
-
-  nextBtn.addEventListener('click', () => {
+  nextBtn.addEventListener("click", () => {
     index = (index + 1) % items.length;
     updateSlide();
   });
 }
 
-// Helpers
+// --- Helpers ---
 function formatDate(iso) {
   try {
-    return new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    return new Date(iso).toLocaleDateString(undefined, {
+      year: "numeric", month: "short", day: "numeric"
+    });
   } catch {
     return iso;
   }
 }
 
-function escapeHtml(s) {
-  return s.replace(/[&<>"']/g, m => (
-    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]
-  ));
+function escapeHtml(str) {
+  return str.replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 }
 </script>
 
