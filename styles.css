@@ -166,13 +166,9 @@ body.modal-open {
 
 /* Meta & Title */
 .meta {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  flex-wrap: wrap;
   color: var(--muted);
   font-size: 0.9rem;
-  justify-content: center;
+  text-align: center;
 }
 
 .dot {
