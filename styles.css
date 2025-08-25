@@ -10,11 +10,9 @@
   --border: rgba(100, 255, 218, 0.12);
   --radius: 12px;
   --shadow: 0 10px 30px rgba(2, 12, 27, 0.6);
+  
 }
 
-/* ===========================
-   Base Styles
-   =========================== */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -57,6 +55,7 @@ body.modal-open {
   display: flex;
   align-items: center;
   justify-content: center;
+  text-align: center;
 }
 
 .brand {
@@ -90,6 +89,7 @@ body.modal-open {
   max-width: 1100px;
   margin: auto;
   padding: 24px 16px 64px;
+  text-align: center;
 }
 
 .cards-intro {
@@ -101,6 +101,7 @@ body.modal-open {
   letter-spacing: 0.02em;
   opacity: 0.95;
   padding-bottom: 6px;
+  text-align: center;
 }
 
 @media (min-width: 768px) {
@@ -144,6 +145,7 @@ body.modal-open {
   overflow: hidden;
   transition: box-shadow 0.2s ease;
   cursor: pointer;
+  text-align: center;
 }
 
 .card:hover {
@@ -170,6 +172,7 @@ body.modal-open {
   flex-wrap: wrap;
   color: var(--muted);
   font-size: 0.9rem;
+  justify-content: center;
 }
 
 .dot {
@@ -227,6 +230,7 @@ body.modal-open {
   justify-content: center;
   align-items: flex-start;
   z-index: 999;
+  text-align: center;
 }
 
 .modal-content {
@@ -284,6 +288,7 @@ body.modal-open {
   object-fit: cover;
   border-radius: var(--radius);
   margin-bottom: 12px;
+  text-align: center;
 }
 
 .modal-meta {
@@ -299,6 +304,7 @@ body.modal-open {
 .modal-content h2 {
   margin: 6px 0 12px;
   font-size: clamp(20px, 3.2vw, 28px);
+  text-align: center;
 }
 
 .modal-content p,
