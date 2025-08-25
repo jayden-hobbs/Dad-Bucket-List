@@ -216,7 +216,6 @@ function attachCardClickEvents() {
       // Add gallery if present
       if (item.gallery && item.gallery.length > 0) {
         galleryContainer.innerHTML = createGallery(item.gallery);
-        initGallery(galleryContainer);
       } else {
         galleryContainer.innerHTML = "";
       }
@@ -247,22 +246,15 @@ function closeModal(modal) {
 
 // --- Gallery ---
 function createGallery(items) {
-  const slides = items.map(m => `
-    <div class="gallery-item">
-      ${m.type === "image"
-        ? `<img src="${m.src}" alt="${escapeHtml(m.alt)}">`
-        : `<video controls><source src="${m.src}" type="video/mp4"></video>`}
-    </div>
-  `).join("");
-
-  return `
-    <div class="gallery-wrapper-inner">
-      <div class="gallery-track">${slides}</div>
-      <button class="gallery-nav prev">&#10094;</button>
-      <button class="gallery-nav next">&#10095;</button>
-    </div>
-  `;
+  return items.map(m => {
+    if (m.type === "image") {
+      return `<img src="${m.src}" alt="${escapeHtml(m.alt)}" style="width:100%; margin-bottom:12px; border-radius:5px;">`;
+    } else {
+      return `<video controls style="width:100%; margin-bottom:12px; border-radius:5px;"><source src="${m.src}" type="video/mp4"></video>`;
+    }
+  }).join("");
 }
+
 
 function initGallery(container) {
   const track = container.querySelector(".gallery-track");
