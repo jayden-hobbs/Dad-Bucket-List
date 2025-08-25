@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lawrence's Bucket List</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* --- Simple gallery styles --- */
+    .gallery-wrapper {
+      position: relative;
+      max-width: 100%;
+      margin-top: 1rem;
+      overflow: hidden;
+    }
+
+    .gallery-track {
+      display: flex;
+      transition: transform 0.4s ease;
+    }
+
+    .gallery-item {
+      min-width: 100%;
+      box-sizing: border-box;
+      text-align: center;
+    }
+
+    .gallery-item img,
+    .gallery-item video {
+      max-width: 100%;
+      height: auto;
+      border-radius: 5px;
+    }
+
+    .gallery-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0,0,0,0.5);
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+      border-radius: 3px;
+    }
+
+    .gallery-nav.prev { left: 10px; }
+    .gallery-nav.next { right: 10px; }
+  </style>
+</head>
+
+<body>
+  <!-- Header -->
+  <header class="header">
+    <nav class="nav">
+      <div class="links"><h1>Lawrence's Bucket List</h1></div>
+    </nav>
+  </header>
+
+  <!-- Main -->
+  <main class="container">
+
+    <!-- Completed Section -->
+    <section class="cards-section">
+      <h2>✅ Completed</h2>
+      <br>
+      <br>
+      <div id="completed" class="grid"></div>
+    </section>
+
+    <!-- To Do Section -->
+    <section class="cards-section">
+        <br>
+        <br>
+      <h2>🎯 To Do</h2>
+      <br>
+      <br>
+      <div id="todo" class="grid"></div>
+    </section>
+    
+  </main>
+
+  <!-- Modal -->
+  <div id="postModal" class="modal" aria-hidden="true">
+    <div class="modal-content">
+      <span id="modalClose" class="close">&times;</span>
+
+      <!-- Cover image -->
+      <img id="modalCover" class="modal-cover" src="" alt="">
+      
+      <!-- Title + Meta -->
+      <h2 id="modalTitle"></h2>
+      <div id="modalMeta" class="modal-meta"></div>
+      
+      <!-- Body -->
+      <div id="modalBody"></div>
+
+      <!-- Gallery below description -->
+      <div id="modalGallery" class="gallery-wrapper"></div>
+    </div>
+  </div>
+
+ <script>
+const completed = [
+  {
+    title: "Watch a Rocket Launch",
+    slug: "rocket-launch",
+    date: "2024-08-25",
+    location: "Space Coast, FL",
+    cover: "media/rocketlaunch.jpeg",
+    fullBody: `<p>At 02:45, watching on from the beach by Scott's apartment in New Smyrna Beach, approximately 35 miles from Cape Canaveral SpaceX launched CRS SpX-33 on a resupply mission to the ISS.</p>`,
+    gallery: [
+      { type: "video", src: "media/rocketlaunch/video.mp4", alt: "video" },
+      { type: "image", src: "media/rocketlaunch/image1.jpg", alt: "image1" },
+      { type: "image", src: "media/rocketlaunch/image2.jpg", alt: "image2" },
+    ]
+  },
+  {
+    title: "Watch an Aircraft Carrier depart Portsmouth",
+    slug: "aircraft-carrier",
+    date: "2025-07-16",
+    location: "Portsmouth, UK",
+    cover: "media/aircraftcarrier.jpg",
+    fullBody: `<p>Watching on from the Round Tower, Jayden, Mango and I watched HMS Queen Elizabeth depart from Portsmouth Naval Base to head up to Scotland for some scheduled dry-dock maintenance.</p>`,
+    gallery: [
+      { type: "image", src: "media/aircraftcarrier/image1.jpg", alt: "image1" },
+      { type: "image", src: "media/aircraftcarrier/image2.jpg", alt: "image2" },
+      { type: "video", src: "media/aircraftcarrier/video.mp4", alt: "video" }
+    ]
+  }
+];
+
+const todo = [
+  {
+    title: "Stay in GoldenEye Resort",
+    slug: "goldeneye",
+    cover: "media/goldeneye.jpg",
+  },
+  {
+    title: "Cross the Atlantic on an Ocean Liner",
+    slug: "atlantic",
+    cover: "media/atlantic.jpg",
+  },
+  {
+    title: "Cycle to Paris",
+    slug: "cycling-paris",
+    cover: "media/cycletoparis.jpg",
+  },
+  {
+    title: "Own a Porsche",
+    slug: "porsche",
+    cover: "media/porsche.avif",
+  },
+  {
+    title: "See Mt Everest",
+    slug: "mt-everest",
+    cover: "media/everest.jpg",
+  },
+  {
+    title: "Complete the 3-Peak Challenge",
+    slug: "3peak",
+    cover: "media/3peaks.jpg",
+  },
+  {
+    title: "Do a Road Trip",
+    slug: "road-trip",
+    cover: "media/roadtrip.webp",
+  },
+  {
+    title: "Complete a Marathon in my 60s",
+    slug: "marathon",
+    cover: "media/marathon.jpg",
+  },
+  {
+    title: "Go to a US Open Night Session",
+    slug: "us-open",
+    cover: "media/usopen.jpg",
+  },
+  {
+    title: "Claim Irish Heritage",
+    slug: "irish",
+    cover: "media/irish.jpg",
+  },
+];
+
+document.addEventListener('DOMContentLoaded', () => {
+  const completedContainer = document.getElementById('completed');
+  const todoContainer = document.getElementById('todo');
+
+  // Clear containers
+  completedContainer.innerHTML = '';
+  todoContainer.innerHTML = '';
+
+  // Render cards only if arrays have items
+  if (completed.length > 0) {
+    completedContainer.innerHTML = completed.map(renderCompletedCard).join('');
+  }
+  if (todo.length > 0) {
+    todoContainer.innerHTML = todo.map(renderTodoCard).join('');
+  }
+
+  attachModalEvents(); // Attach after cards exist
+});
+
+// Render completed card
+function renderCompletedCard(item) {
+  return `
+    <article class="card" data-slug="${item.slug}">
+      <img class="cover" src="${item.cover}" alt="${escapeHtml(item.title)}">
+      <div class="body">
+        <h3 class="h3">${escapeHtml(item.title)}</h3>
+        <p class="meta">${escapeHtml(item.location)} — ${formatDate(item.date)}</p>
+      </div>
+    </article>
+  `;
+}
+
+// Render todo card
+function renderTodoCard(item) {
+  return `
+    <article class="card" data-slug="${item.slug}">
+      <img class="cover" src="${item.cover}" alt="${escapeHtml(item.title)}">
+      <div class="body">
+        <h3 class="h3">${escapeHtml(item.title)}</h3>
+      </div>
+    </article>
+  `;
+}
+
+// Attach modal open/close events
+function attachModalEvents() {
+  const modal = document.getElementById('postModal');
+  const closeBtn = document.getElementById('modalClose');
+  const cover = document.getElementById('modalCover');
+  const title = document.getElementById('modalTitle');
+  const meta = document.getElementById('modalMeta');
+  const body = document.getElementById('modalBody');
+  const galleryContainer = document.getElementById('modalGallery');
+
+  document.querySelectorAll('#completed .card').forEach(card => {
+    card.addEventListener('click', () => {
+      const item = completed.find(p => p.slug === card.dataset.slug);
+      if (!item) return;
+
+      cover.src = item.cover;
+      cover.alt = item.title;
+      title.textContent = item.title;
+      meta.textContent = item.location ? `${item.location} — ${formatDate(item.date)}` : '';
+      body.innerHTML = item.fullBody;
+
+      // Render gallery if available
+      if (item.gallery && item.gallery.length > 0) {
+        galleryContainer.innerHTML = renderGallery(item.gallery);
+        initGallery(galleryContainer);
+      } else {
+        galleryContainer.innerHTML = '';
+      }
+
+      modal.style.display = 'flex';
+      modal.setAttribute('aria-hidden', 'false');
+    });
+  });
+
+  function closeModal() {
+    modal.style.display = 'none';
+    modal.setAttribute('aria-hidden', 'true');
+  }
+
+  closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', e => {
+    if (e.target === modal) closeModal();
+  });
+}
+
+// Gallery rendering
+function renderGallery(gallery) {
+  const items = gallery.map(m => `
+    <div class="gallery-item">
+      ${m.type === "image"
+        ? `<img src="${m.src}" alt="${escapeHtml(m.alt)}">`
+        : `<video controls><source src="${m.src}" type="video/mp4"></video>`}
+    </div>
+  `).join('');
+
+  return `
+    <div class="gallery-wrapper-inner">
+      <div class="gallery-track">
+        ${items}
+      </div>
+      <button class="gallery-nav prev">&#10094;</button>
+      <button class="gallery-nav next">&#10095;</button>
+    </div>
+  `;
+}
+
+// Gallery navigation
+function initGallery(galleryContainer) {
+  const track = galleryContainer.querySelector('.gallery-track');
+  const prevBtn = galleryContainer.querySelector('.gallery-nav.prev');
+  const nextBtn = galleryContainer.querySelector('.gallery-nav.next');
+  const items = galleryContainer.querySelectorAll('.gallery-item');
+  let index = 0;
+
+  function updateSlide() {
+    track.style.transform = `translateX(-${index * 100}%)`;
+  }
+
+  prevBtn.addEventListener('click', () => {
+    index = index > 0 ? index - 1 : items.length - 1;
+    updateSlide();
+  });
+
+  nextBtn.addEventListener('click', () => {
+    index = (index + 1) % items.length;
+    updateSlide();
+  });
+}
+
+// Helpers
+function formatDate(iso) {
+  try {
+    return new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+  } catch {
+    return iso;
+  }
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, m => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]
+  ));
+}
+</script>
+
+</body>
+</html>
