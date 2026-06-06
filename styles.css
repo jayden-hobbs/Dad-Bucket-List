@@ -302,6 +302,25 @@ body.modal-open {
   text-align: center;
 }
 
+/* Full-page cover images on dedicated item pages: show the whole image and fit within viewport */
+.page-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(var(--dvh) - var(--header-height, 0px) - var(--bottom-chrome, 0px) - 180px);
+  object-fit: contain;
+  border-radius: var(--radius);
+  margin-bottom: 12px;
+}
+
+.media {
+  width: 100%;
+  height: auto;
+  max-height: calc(var(--dvh) - var(--header-height, 0px) - var(--bottom-chrome, 0px) - 220px);
+  object-fit: contain;
+}
+
 .modal-meta {
   color: var(--muted);
   font-size: 0.9rem;
