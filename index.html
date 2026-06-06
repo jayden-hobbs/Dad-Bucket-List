@@ -138,6 +138,25 @@ if (window.visualViewport) {
   window.visualViewport.addEventListener('resize', setHeaderHeight);
 }
 
+// Measure bottom browser chrome (e.g. Safari toolbar) and expose as CSS var so modal avoids it
+function setBottomChrome() {
+  let bottom = 0;
+  if (window.visualViewport) {
+    const vv = window.visualViewport;
+    // bottom chrome height = total window height - (visual viewport height + offsetTop)
+    bottom = Math.max(0, window.innerHeight - (vv.height + (vv.offsetTop || 0)));
+  } else {
+    bottom = 0;
+  }
+  document.documentElement.style.setProperty('--bottom-chrome', Math.ceil(bottom) + 'px');
+}
+setBottomChrome();
+window.addEventListener('resize', setBottomChrome);
+window.addEventListener('orientationchange', setBottomChrome);
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', setBottomChrome);
+}
+
 const completed = [
   {
     title: "Watch a Rocket Launch x3!",

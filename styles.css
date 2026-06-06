@@ -240,10 +240,10 @@ body.modal-open {
   margin: 0 auto;
   max-width: 640px;
   /* Prefer a JavaScript-updated dynamic viewport variable to avoid Safari UI overlap; fallback to dvh/vh */
-  /* subtract header + safe area + small buffer so modal never touches chrome */
-  max-height: calc(var(--dvh) - var(--header-height, 0px) - env(safe-area-inset-bottom, 12px) - 36px);
-  max-height: calc(100dvh - var(--header-height, 0px) - 36px);
-  max-height: calc(100vh - var(--header-height, 0px) - 36px);
+  /* subtract header + bottom chrome + safe area + small buffer so modal never touches chrome */
+  max-height: calc(var(--dvh) - var(--header-height, 0px) - var(--bottom-chrome, 0px) - env(safe-area-inset-bottom, 12px) - 36px);
+  max-height: calc(100dvh - var(--header-height, 0px) - var(--bottom-chrome, 0px) - 36px);
+  max-height: calc(100vh - var(--header-height, 0px) - var(--bottom-chrome, 0px) - 36px);
   background: var(--surface);
   border-radius: var(--radius);
   padding: 0; /* remove padding so modal-body can control spacing */
@@ -253,7 +253,7 @@ body.modal-open {
 /* offset modal so it never overlaps the sticky header or device chrome */
 .modal-content {
   margin-top: calc(var(--header-height, 0px) + 12px);
-  margin-bottom: calc(env(safe-area-inset-bottom, 12px) + 12px);
+  margin-bottom: calc(var(--bottom-chrome, 0px) + env(safe-area-inset-bottom, 12px) + 12px);
 }
 
 
