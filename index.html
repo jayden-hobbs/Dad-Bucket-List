@@ -111,13 +111,31 @@
 <script>
 // Ensure a reliable dynamic viewport height value on mobile (fixes Safari UI overlap)
 function setDvh() {
-  document.documentElement.style.setProperty('--dvh', window.innerHeight + 'px');
+  // Prefer visualViewport (reports visible area excluding on-screen chrome)
+  let vh = window.innerHeight;
+  if (window.visualViewport && window.visualViewport.height) {
+    vh = window.visualViewport.height;
+  }
+  document.documentElement.style.setProperty('--dvh', Math.max(200, Math.floor(vh)) + 'px');
 }
 setDvh();
 window.addEventListener('resize', setDvh);
 window.addEventListener('orientationchange', setDvh);
 if (window.visualViewport) {
   window.visualViewport.addEventListener('resize', setDvh);
+}
+
+// Measure the sticky header and expose as CSS var so modal can avoid overlapping it
+function setHeaderHeight() {
+  const header = document.querySelector('.header');
+  const h = header ? header.getBoundingClientRect().height : 0;
+  document.documentElement.style.setProperty('--header-height', Math.ceil(h) + 'px');
+}
+setHeaderHeight();
+window.addEventListener('resize', setHeaderHeight);
+window.addEventListener('orientationchange', setHeaderHeight);
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', setHeaderHeight);
 }
 
 const completed = [
@@ -265,15 +283,40 @@ function attachCardClickEvents() {
 
 // --- Modal helpers ---
 function openModal(modal) {
+  // lock background scroll (works on iOS and other mobile)
+  const scrollY = window.scrollY || window.pageYOffset;
+  document.documentElement.dataset.scrollY = scrollY;
+  document.body.style.position = 'fixed';
+  document.body.style.top = `-${scrollY}px`;
+  document.body.style.left = '0';
+  document.body.style.right = '0';
+  document.body.style.width = '100%';
+
   modal.style.display = "flex";
   document.body.classList.add("modal-open");
   modal.setAttribute("aria-hidden", "false");
+
+  // focus close button for accessibility
+  const btn = modal.querySelector('#modalCloseBtn');
+  if (btn) btn.focus();
 }
 
 function closeModal(modal) {
   modal.style.display = "none";
   document.body.classList.remove("modal-open");
   modal.setAttribute("aria-hidden", "true");
+
+  // restore scrolling position
+  const stored = document.documentElement.dataset.scrollY;
+  if (stored !== undefined) {
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.left = '';
+    document.body.style.right = '';
+    document.body.style.width = '';
+    window.scrollTo(0, parseInt(stored, 10) || 0);
+    delete document.documentElement.dataset.scrollY;
+  }
 }
 
 // --- Gallery ---
