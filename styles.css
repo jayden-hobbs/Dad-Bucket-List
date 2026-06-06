@@ -224,17 +224,18 @@ body.modal-open {
   height: 100%;
   background: rgba(0,0,0,0.5);
   justify-content: center;
-  align-items: flex-start;
+  align-items: center;
+  padding: 20px; /* ensure some breathing room on small screens */
   z-index: 999;
   text-align: center;
 }
 
 .modal-content {
   position: relative;
-  top: 80px; /* offset below header */
+  top: auto;
   margin: 0 auto;
   max-width: 640px;
-  max-height: calc(90vh - 80px); /* account for header */
+  max-height: calc(100vh - 40px); /* allow full viewport scrolling on small screens */
   background: var(--surface);
   border-radius: var(--radius);
   padding: 20px;
@@ -314,6 +315,12 @@ body.modal-open {
   display: flex;
   justify-content: center;
   padding: 12px 0 6px;
+  position: sticky;
+  bottom: 0;
+  /* subtle fade so content doesn't butt up to the button */
+  background: linear-gradient(transparent, rgba(17,34,64,0.98));
+  padding-bottom: constant(safe-area-inset-bottom, 12px);
+  padding-bottom: env(safe-area-inset-bottom, 12px);
 }
 .modal-close-btn {
   background: var(--accent);
