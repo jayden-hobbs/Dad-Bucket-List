@@ -86,21 +86,22 @@
   <!-- Modal -->
   <div id="postModal" class="modal" aria-hidden="true">
     <div class="modal-content">
+      <div class="modal-body">
+        <!-- Cover image -->
+        <img id="modalCover" class="modal-cover" src="" alt="">
+        
+        <!-- Title + Meta -->
+        <h2 id="modalTitle"></h2>
+        <div id="modalMeta" class="modal-meta"></div>
+        
+        <!-- Body -->
+        <div id="modalBody"></div>
 
-      <!-- Cover image -->
-      <img id="modalCover" class="modal-cover" src="" alt="">
-      
-      <!-- Title + Meta -->
-      <h2 id="modalTitle"></h2>
-      <div id="modalMeta" class="modal-meta"></div>
-      
-      <!-- Body -->
-      <div id="modalBody"></div>
+        <!-- Gallery below description -->
+        <div id="modalGallery" class="gallery-wrapper"></div>
+      </div>
 
-      <!-- Gallery below description -->
-      <div id="modalGallery" class="gallery-wrapper"></div>
-
-      <!-- Centered close action at bottom -->
+      <!-- Footer actions kept outside scrollable body so always visible -->
       <div class="modal-actions">
         <button id="modalCloseBtn" class="modal-close-btn">Close</button>
       </div>
