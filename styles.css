@@ -7,6 +7,8 @@
   --text: #e6f1ff;
   --muted: #a8b2d1;
   --accent: #64ffda;
+  /* CSS fallback for dynamic viewport height used on mobile (updated by JS) */
+  --dvh: 100vh;
   --border: rgba(100, 255, 218, 0.12);
   --radius: 12px;
   --shadow: 0 10px 30px rgba(2, 12, 27, 0.6);
@@ -237,7 +239,8 @@ body.modal-open {
   top: auto;
   margin: 0 auto;
   max-width: 640px;
-  /* Prefer dynamic viewport units (dvh) to avoid Safari UI overlap; fall back to vh */
+  /* Prefer a JavaScript-updated dynamic viewport variable to avoid Safari UI overlap; fallback to dvh/vh */
+  max-height: calc(var(--dvh) - 40px);
   max-height: calc(100dvh - 40px);
   max-height: calc(100vh - 40px);
   background: var(--surface);

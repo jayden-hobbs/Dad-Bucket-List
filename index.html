@@ -109,6 +109,17 @@
   </div>
 
 <script>
+// Ensure a reliable dynamic viewport height value on mobile (fixes Safari UI overlap)
+function setDvh() {
+  document.documentElement.style.setProperty('--dvh', window.innerHeight + 'px');
+}
+setDvh();
+window.addEventListener('resize', setDvh);
+window.addEventListener('orientationchange', setDvh);
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', setDvh);
+}
+
 const completed = [
   {
     title: "Watch a Rocket Launch x3!",
