@@ -86,7 +86,6 @@
   <!-- Modal -->
   <div id="postModal" class="modal" aria-hidden="true">
     <div class="modal-content">
-      <span id="modalClose" class="close">&times;</span>
 
       <!-- Cover image -->
       <img id="modalCover" class="modal-cover" src="" alt="">
@@ -100,6 +99,11 @@
 
       <!-- Gallery below description -->
       <div id="modalGallery" class="gallery-wrapper"></div>
+
+      <!-- Centered close action at bottom -->
+      <div class="modal-actions">
+        <button id="modalCloseBtn" class="modal-close-btn">Close</button>
+      </div>
     </div>
   </div>
 
@@ -206,7 +210,7 @@ function createTodoCard(item) {
 // --- Only open modal on user click ---
 function attachCardClickEvents() {
   const modal = document.getElementById("postModal");
-  const closeBtn = document.getElementById("modalClose");
+  const closeBtn = document.getElementById("modalCloseBtn");
   const cover = document.getElementById("modalCover");
   const title = document.getElementById("modalTitle");
   const meta = document.getElementById("modalMeta");
@@ -243,11 +247,8 @@ function attachCardClickEvents() {
     });
   });
 
-  // Close modal
+  // Close modal (use centered button). Overlay and corner X closing disabled.
   closeBtn.addEventListener("click", () => closeModal(modal));
-  modal.addEventListener("click", e => {
-    if (e.target === modal) closeModal(modal);
-  });
 }
 
 // --- Modal helpers ---
